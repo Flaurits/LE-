@@ -1,0 +1,27 @@
+# status  plugin@marketplace  kilde (GitHub)
+# on  = installeres og er slået til
+# off = installeres, men er slået fra (slå til med: claude plugin enable <plugin@marketplace>)
+
+# Engineering Crew
+on   superpowers@claude-plugins-official        anthropics/claude-plugins-official
+on   mattpocock-skills@claude-plugins-official  anthropics/claude-plugins-official
+off  ponytail@ponytail                          DietrichGebert/ponytail
+off  gstack@gstack                              garrytan/gstack
+off  bmad-core-tools@bmad                       bmad-code-org/bmad-plugins
+off  bmad-method@bmad                           bmad-code-org/bmad-plugins
+off  gsd-core@gsd-core                          open-gsd/gsd-core
+
+# Intelligence Unit
+on   rea@rea                                    morluto/rea
+on   graphify@graphify                          Graphify-Labs/graphify
+on   agent-reach@agent-reach                    Panniantong/Agent-Reach
+on   career-ops@career-ops                      santifer/career-ops
+off  headroom@headroom-marketplace              headroomlabs-ai/headroom
+on   last30days@last30days-skill                mvanhorn/last30days-skill
+
+# Operations Hub
+off  ecc@ecc                                    affaan-m/ECC
+on   andrej-karpathy-skills@karpathy-skills     multica-ai/andrej-karpathy-skills
+off  caveman@caveman                            JuliusBrussee/caveman
+off  claude-mem@thedotmack                      thedotmack/claude-mem
+on   i-have-adhd@i-have-adhd                    ayghri/i-have-adhd
