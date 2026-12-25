@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f17">
+<title>Hotkeys</title>
+<style>
+/* Ingen grid, fetch eller nyere JavaScript: siden skal også virke på Android 4.4. */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #0b0f17; color: #f1f5f9; font-family: Roboto, "Segoe UI", sans-serif; }
+body { -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+button:focus { outline: 2px solid #f1f5f9; outline-offset: -4px; }
+#top { height: 56px; padding: 6px 60px 6px 6px; position: relative; white-space: nowrap; overflow-x: auto; }
+#top .fane { height: 44px; padding: 0 16px; background: none; color: #a3afc0; border-radius: 10px; font-size: 16px; }
+#top .valgt { background: #1e293b; color: #fff; }
+#fuld { position: absolute; right: 6px; top: 6px; width: 48px; height: 44px; background: #0b0f17; font-size: 22px; }
+#panel { padding: 3px; overflow: hidden; }
+.felt { float: left; padding: 5px; }
+.knap { width: 100%; height: 100%; padding: 6px; border-radius: 16px; background: #334155; font-size: 17px; overflow: hidden; }
+.knap:active { opacity: .7; }
+.knap.ok { box-shadow: inset 0 0 0 4px #4ade80; }
+.knap.fejl { box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 8px #dc2626; }
+.ikon { display: block; font-size: 38px; line-height: 1.3; }
+#besked { position: fixed; left: 12px; right: 12px; bottom: 12px; padding: 14px; border-radius: 12px; background: #7f1d1d; font-size: 16px; display: none; }
+#login { max-width: 340px; margin: 0 auto; padding: 60px 20px; display: none; }
+#login h1 { font-size: 26px; margin: 0 0 8px; }
+#login p { color: #a3afc0; line-height: 1.5; }
+#login input { width: 100%; height: 54px; padding: 0 14px; font-size: 22px; border: 1px solid #64748b; border-radius: 12px; background: #1e293b; color: #fff; }
+#login button { width: 100%; height: 54px; margin-top: 12px; border-radius: 12px; background: #2563eb; font-size: 18px; }
+</style>
+</head>
+<body>
+<form id="login">
+  <h1>Hotkeys</h1>
+  <p><label for="kode">Skriv koden, der står i vinduet på pc'en.</label></p>
+  <input id="kode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button type="submit">Forbind</button>
+</form>
+<div id="app" style="display:none">
+  <div id="top"><span id="faner"></span></div>
+  <button id="fuld" type="button" aria-label="Fuld skærm">⛶</button>
+  <div id="panel"></div>
+</div>
+<div id="besked" role="alert"></div>
+<script>
+(function () {
+  'use strict';
+  function el(id) { return document.getElementById(id); }
+  function hent(n) { try { return localStorage.getItem(n) || ''; } catch (e) { return ''; } }
+  function gem(n, v) { try { localStorage.setItem(n, v); } catch (e) {} }
+
+  var kode = hent('kode'), data = null, side = parseInt(hent('side'), 10) || 0, ur;
+
+  function besked(tekst) {
+    el('besked').textContent = tekst;
+    el('besked').style.display = tekst ? 'block' : 'none';
+    clearTimeout(ur);
+    if (tekst) { ur = setTimeout(function () { besked(''); }, 6000); }
+  }
+
+  function kald(metode, sti, krop, faerdig) {
+    var x = new XMLHttpRequest();
+    x.open(metode, sti, true);
+    x.setRequestHeader('X-Kode', encodeURIComponent(kode));
+    if (krop) { x.setRequestHeader('Content-Type', 'application/json'); }
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) { return; }
+      var svar = {};
+      try { svar = JSON.parse(x.responseText); } catch (e) {}
+      if (!x.status) { svar.fejl = "Ingen forbindelse til pc'en. Kører programmet, og er I på samme wifi?"; }
+      faerdig(x.status, svar);
+    };
+    x.send(krop ? JSON.stringify(krop) : null);
+  }
+
+  function visLogin() {
+    el('app').style.display = 'none';
+    el('login').style.display = 'block';
+  }
+
+  function indlaes() {
+    kald('GET', '/api/knapper', null, function (status, svar) {
+      if (status === 401) {
+        if (kode) { besked('Forkert kode. Prøv igen.'); }
+        return visLogin();
+      }
+      if (status !== 200) {
+        if (!data) { visLogin(); }
+        return besked(svar.fejl || 'Noget gik galt.');
+      }
+      gem('kode', kode);
+      data = svar;
+      if (side >= data.sider.length) { side = 0; }
+      el('login').style.display = 'none';
+      el('app').style.display = 'block';
+      tegn();
+    });
+  }
+
+  function tryk(knap, nr) {
+    // Begge pladser gemmes nu, så et fanskift undervejs ikke rammer en anden knap.
+    var krop = { side: side, knap: nr, version: data.version };
+    if (navigator.vibrate) { navigator.vibrate(15); }
+    kald('POST', '/api/tryk', krop, function (status, svar) {
+      if (status === 409) { besked('Knapperne er ændret på pc\'en. Prøv igen.'); return indlaes(); }
+      if (status === 401) { return visLogin(); }
+      knap.className = 'knap ' + (status === 200 ? 'ok' : 'fejl');
+      setTimeout(function () { knap.className = 'knap'; }, status === 200 ? 400 : 1200);
+      if (status !== 200) { besked(svar.fejl || 'Noget gik galt.'); }
+    });
+  }
+
+  function lavKnap(k, nr) {
+    var felt = document.createElement('div'), knap = document.createElement('button');
+    felt.className = 'felt';
+    knap.className = 'knap';
+    knap.type = 'button';
+    if (k.farve) { knap.style.backgroundColor = k.farve; }
+    if (k.ikon) {
+      var ikon = document.createElement('span');
+      ikon.className = 'ikon';
+      ikon.setAttribute('aria-hidden', 'true');
+      ikon.textContent = k.ikon;
+      knap.appendChild(ikon);
+    }
+    knap.appendChild(document.createTextNode(k.tekst));
+    knap.onclick = function () { knap.blur(); tryk(knap, nr); };
+    felt.appendChild(knap);
+    return felt;
+  }
+
+  function lavFane(s, nr) {
+    var fane = document.createElement('button');
+    fane.type = 'button';
+    fane.className = 'fane' + (nr === side ? ' valgt' : '');
+    fane.textContent = s.navn || 'Side ' + (nr + 1);
+    fane.onclick = function () { side = nr; gem('side', nr); tegn(); };
+    return fane;
+  }
+
+  function tegn() {
+    var i, knapper = data.sider[side].knapper;
+    el('faner').innerHTML = '';
+    el('panel').innerHTML = '';
+    for (i = 0; i < data.sider.length; i++) { el('faner').appendChild(lavFane(data.sider[i], i)); }
+    for (i = 0; i < knapper.length; i++) { el('panel').appendChild(lavKnap(knapper[i], i)); }
+    tilpas();
+  }
+
+  // Fylder skærmen ud, men gør aldrig knapperne mindre end 100 px høje.
+  function tilpas() {
+    if (!data) { return; }
+    var felter = el('panel').children, b = window.innerWidth, h = window.innerHeight;
+    var antal = felter.length, kol = b > h ? (antal > 6 ? 5 : 3) : (antal > 6 ? 3 : 2);
+    var raekker = Math.max(1, Math.ceil(antal / kol));
+    var hoejde = Math.max(100, Math.floor((h - 62) / raekker));
+    for (var i = 0; i < antal; i++) {
+      felter[i].style.width = (100 / kol) + '%';
+      felter[i].style.height = hoejde + 'px';
+    }
+  }
+
+  el('login').onsubmit = function (e) {
+    e.preventDefault();
+    kode = el('kode').value.replace(/\s/g, '').toLowerCase();
+    besked('');
+    if (kode) { indlaes(); }
+  };
+  el('fuld').onclick = function () {
+    var d = document, r = d.documentElement;
+    if (d.fullscreenElement || d.webkitFullscreenElement) {
+      (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    } else if (r.requestFullscreen || r.webkitRequestFullscreen) {
+      (r.requestFullscreen || r.webkitRequestFullscreen).call(r);
+    }
+  };
+  window.onresize = tilpas;
+  indlaes();
+}());
+</script>
+</body>
+</html>

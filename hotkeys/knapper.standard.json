@@ -1,0 +1,47 @@
+{
+  "sider": [
+    {
+      "navn": "Medier",
+      "knapper": [
+        {"tekst": "Forrige", "ikon": "⏮", "farve": "#2563eb", "taster": "forrige"},
+        {"tekst": "Afspil / pause", "ikon": "⏯", "farve": "#2563eb", "taster": "afspil"},
+        {"tekst": "Næste", "ikon": "⏭", "farve": "#2563eb", "taster": "næste"},
+        {"tekst": "Lyd ned", "ikon": "🔉", "farve": "#0f766e", "taster": "lydned"},
+        {"tekst": "Lyd fra", "ikon": "🔇", "farve": "#b91c1c", "taster": "lydfra"},
+        {"tekst": "Lyd op", "ikon": "🔊", "farve": "#0f766e", "taster": "lydop"}
+      ]
+    },
+    {
+      "navn": "Genveje",
+      "knapper": [
+        {"tekst": "Kopiér", "ikon": "📋", "farve": "#7c3aed", "taster": "ctrl+c"},
+        {"tekst": "Sæt ind", "ikon": "📥", "farve": "#7c3aed", "taster": "ctrl+v"},
+        {"tekst": "Fortryd", "ikon": "↩", "farve": "#7c3aed", "taster": "ctrl+z"},
+        {"tekst": "Skærmklip", "ikon": "✂", "farve": "#c2410c", "taster": "win+shift+s"},
+        {"tekst": "Skift vindue", "ikon": "🔀", "farve": "#475569", "taster": "alt+tab"},
+        {"tekst": "Skrivebord", "ikon": "💻", "farve": "#475569", "taster": "win+d"},
+        {"tekst": "Gem", "ikon": "💾", "farve": "#0f766e", "taster": "ctrl+s"},
+        {"tekst": "Jobliste", "ikon": "📊", "farve": "#475569", "taster": "ctrl+shift+esc"},
+        {"tekst": "Lås pc", "ikon": "🔒", "farve": "#b91c1c", "system": "lås"}
+      ]
+    },
+    {
+      "navn": "Programmer",
+      "knapper": [
+        {"tekst": "Stifinder", "ikon": "📁", "farve": "#a16207", "åbn": "explorer.exe"},
+        {"tekst": "Notesblok", "ikon": "📝", "farve": "#475569", "åbn": "notepad.exe"},
+        {"tekst": "Lommeregner", "ikon": "🔢", "farve": "#475569", "åbn": "calc.exe"},
+        {"tekst": "YouTube", "ikon": "▶", "farve": "#b91c1c", "åbn": "https://www.youtube.com"},
+        {"tekst": "Claude", "ikon": "✳", "farve": "#c2410c", "åbn": "https://claude.ai"},
+        {
+          "tekst": "Hurtig note", "ikon": "⚡", "farve": "#7c3aed",
+          "kæde": [
+            {"åbn": "notepad.exe"},
+            {"vent": 1500},
+            {"skriv": "Husk: "}
+          ]
+        }
+      ]
+    }
+  ]
+}
