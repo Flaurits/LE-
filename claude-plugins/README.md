@@ -64,4 +64,9 @@ På en Mac med Intel skal Zword bygges fra kildekoden; se samme vejledning.
 `zword-mcp setup` kobler Zword til Claude Code, men også til andre AI-programmer som Claude Desktop
 og Cursor. Genstart dem bagefter. `zword --version` viser, om installationen lykkedes.
 
+I Claude Code gælder det kun for den mappe, du kører kommandoen i. Vil du have Zword i alle projekter,
+så kør den `claude mcp add --scope user zword ...`-kommando, som `zword-mcp setup` selv skriver ud.
+
+Læg de programmer, Claude skal undersøge, i mappen `zword/samples` i din hjemmemappe.
+
 Projektet er fra december 2026, og vi har ikke fundet en uafhængig sikkerhedsgennemgang af det.
