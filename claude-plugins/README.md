@@ -38,3 +38,30 @@ Kører du scriptet igen, slås alt med `off` fra igen. Ret `plugins.txt`, hvis e
 | Claude-Mem | Node.js. Kør `npx claude-mem install`. Sender anonym statistik; slå det fra med `npx claude-mem telemetry disable` |
 
 "Agent Skills" er en specifikation og ikke et plugin, så der er intet at installere: <https://agentskills.io>
+
+## Zword (valgfrit)
+
+[Zword](https://github.com/sai2fast/zword) lader Claude læse færdige programmer (fx `.exe` og `.apk`)
+uden kildekoden. Det er ikke et Claude-plugin og installeres derfor ikke af scriptet.
+Det overlapper med REA, så du behøver normalt kun det ene.
+
+**Windows**, med [Scoop](https://scoop.sh):
+
+    scoop install zword
+    zword-mcp setup
+
+Klager Windows over, at Visual C++ mangler, så installer
+[Microsofts pakke](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/).
+
+**Mac (Apple Silicon) og Linux:**
+
+1. Hent arkivet til din maskine fra [udgivelserne](https://github.com/sai2fast/zword/releases).
+2. Kontrollér og udpak det som beskrevet i [vejledningen](https://github.com/sai2fast/zword/blob/main/docs/install.md#prebuilt-binaries).
+3. Læg mappen på din `PATH`, og kør `zword-mcp setup`.
+
+På en Mac med Intel skal Zword bygges fra kildekoden; se samme vejledning.
+
+`zword-mcp setup` kobler Zword til Claude Code, men også til andre AI-programmer som Claude Desktop
+og Cursor. Genstart dem bagefter. `zword --version` viser, om installationen lykkedes.
+
+Projektet er fra december 2026, og vi har ikke fundet en uafhængig sikkerhedsgennemgang af det.
